@@ -1,14 +1,19 @@
-// Name Surname StudentID
+// Lasse Fenske 260ADM040
 // Resources used: <every AI tool, website and book you used; details in comments where you used them>
 
 package main
 
+import (
+	"math"
+)
+
 // Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
 const (
-	StudentName    = "Name"
-	StudentSurname = "Surname"
-	StudentID      = "StudentID"
+	StudentName    = "Lasse"
+	StudentSurname = "Fenske"
+	StudentID      = "260ADM040"
 )
+
 
 // Do not import "sort" or "slices" in this file. Sorting of chunks is done by
 // SortChunk (in given.go); merging is your own code.
@@ -16,15 +21,31 @@ const (
 // ChunkCount returns how many chunks n numbers are split into:
 // ceil(sqrt(n)), but never fewer than 4.                              (grade 4)
 func ChunkCount(n int) int {
-	// TODO
-	return 0
+	k := math.Ceil(math.Sqrt(float64(n)))
+	if k > 4 {
+		return int(k)
+	}
+	return 4
 }
 
 // SplitChunks splits nums into exactly k chunks, keeping the original order.
 // Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
 func SplitChunks(nums []int, k int) [][]int {
-	// TODO
-	return nil
+	length := len(nums)
+	chunk_size := len(nums) / k 
+	remainder := length % k
+	result := make([][]int, k)
+	start := 0
+	for i := 0; i < k; i++ {
+		end := start + chunk_size
+		if remainder != 0 {
+			end++
+			remainder--
+		} 
+		result[i] = nums[start:end]
+		start = end 
+	}
+	return result
 }
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
