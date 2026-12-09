@@ -4,7 +4,10 @@
 package main
 
 import (
+	"errors"
 	"math"
+	"strconv"
+	"strings"
 	"sync"
 )
 
@@ -14,7 +17,6 @@ const (
 	StudentSurname = "Fenske"
 	StudentID      = "260ADM040"
 )
-
 
 // Do not import "sort" or "slices" in this file. Sorting of chunks is done by
 // SortChunk (in given.go); merging is your own code.
@@ -33,7 +35,7 @@ func ChunkCount(n int) int {
 // Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
 func SplitChunks(nums []int, k int) [][]int {
 	length := len(nums)
-	chunk_size := len(nums) / k 
+	chunk_size := len(nums) / k
 	remainder := length % k
 	result := make([][]int, k)
 	start := 0
@@ -42,16 +44,16 @@ func SplitChunks(nums []int, k int) [][]int {
 		if remainder != 0 {
 			end++
 			remainder--
-		} 
+		}
 		result[i] = nums[start:end]
-		start = end 
+		start = end
 	}
 	return result
 }
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
 func MergeTwo(a, b []int) []int {
-	result := make([]int, 0, len(a) + len(b))
+	result := make([]int, 0, len(a)+len(b))
 	if len(a) == 0 {
 		result = append(result, b...)
 	}
@@ -114,6 +116,21 @@ func ConcurrentSort(nums []int) []int {
 // ParseNumbers reads one integer per line from text. Blank lines are
 // skipped. An invalid line returns an error that names its line number. (grade 10)
 func ParseNumbers(text string) ([]int, error) {
-	// TODO
-	return nil, nil
+	result := make([]int, 0)
+	lines := strings.Split(text, "\n")
+	for i:= 0; i < len(lines); i++ {
+		line := lines[i]
+		line = strings.TrimSpace(line)
+		if strings.Compare(line, "") == 0{
+			continue
+		}
+		line = strings.TrimSpace(line)
+		number, err := strconv.Atoi(line)
+		if err != nil {
+			return result, errors.New("line " + strconv.Itoa(i + 1) + " " + err.Error())
+		}
+		result = append(result, number)
+	}
+
+	return result, nil
 }
