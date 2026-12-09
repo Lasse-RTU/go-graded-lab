@@ -1,5 +1,5 @@
 // Lasse Fenske 260ADM040
-// Resources used: <every AI tool, website and book you used; details in comments where you used them>
+// Resources used: Claude Code (Claude Opus 5.5, Anthropic; https://claude.ai/code/cshk_01EeicikHASeNuCVpgTHqsemCrFxmcVq9ZpPpJYCS6e2LT), GeeksforGeeks "Merge Sort" https://www.geeksforgeeks.org/dsa/merge-sort/
 
 package main
 
@@ -52,6 +52,8 @@ func SplitChunks(nums []int, k int) [][]int {
 }
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
+// AI (Claude Code): prompt "check if it fulfills the requirements and go standards"
+// Used its suggestion to append the leftovers of a and b after the loop.
 func MergeTwo(a, b []int) []int {
 	result := make([]int, 0, len(a)+len(b))
 	i, j := 0, 0
@@ -70,12 +72,29 @@ func MergeTwo(a, b []int) []int {
 }
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
+// AI (Claude Code): prompt "write additional tests that cover edge cases, large amounts of numbers"
+// Its tests showed my first version was too slow; used its suggestion to merge in pairs.
+// GeeksforGeeks "Merge Sort": idea of merging pairwise. The loop is my own.
 func MergeAll(chunks [][]int) []int {
-	result := make([]int, 0)
-	for i := 0; i < len(chunks); i++ {
-		result = MergeTwo(result, chunks[i])
+	for len(chunks) > 1 {
+		merged := make([][]int, 0)
+		for i := 0; i < len(chunks); i += 2 {
+			if i+1 < len(chunks) {
+				result := MergeTwo(chunks[i], chunks[i+1])
+				merged = append(merged, result)
+			} else {
+				merged = append(merged, chunks[i])
+			}
+		}
+		chunks = merged
 	}
-	return result
+	if len(chunks) == 0 {
+		return []int{}
+	}
+	if len(chunks) == 1 {
+		return append([]int{}, chunks[0]...)
+	}
+	return chunks[0]
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
@@ -106,6 +125,8 @@ func ConcurrentSort(nums []int) []int {
 
 // ParseNumbers reads one integer per line from text. Blank lines are
 // skipped. An invalid line returns an error that names its line number. (grade 10)
+// AI (Claude Code): prompt "check if it fulfills the requirements and go standards"
+// Used its suggestion: fmt.Errorf for the message, return nil on error.
 func ParseNumbers(text string) ([]int, error) {
 	result := make([]int, 0)
 	lines := strings.Split(text, "\n")
