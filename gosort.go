@@ -118,16 +118,15 @@ func ConcurrentSort(nums []int) []int {
 func ParseNumbers(text string) ([]int, error) {
 	result := make([]int, 0)
 	lines := strings.Split(text, "\n")
-	for i:= 0; i < len(lines); i++ {
+	for i := 0; i < len(lines); i++ {
 		line := lines[i]
 		line = strings.TrimSpace(line)
-		if strings.Compare(line, "") == 0{
+		if line == "" {
 			continue
 		}
-		line = strings.TrimSpace(line)
 		number, err := strconv.Atoi(line)
 		if err != nil {
-			return result, errors.New("line " + strconv.Itoa(i + 1) + " " + err.Error())
+			return result, errors.New("line " + strconv.Itoa(i+1) + " " + err.Error())
 		}
 		result = append(result, number)
 	}
