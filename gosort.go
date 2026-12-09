@@ -50,8 +50,29 @@ func SplitChunks(nums []int, k int) [][]int {
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
 func MergeTwo(a, b []int) []int {
-	// TODO
-	return nil
+	result := make([]int, 0, len(a) + len(b))
+	if len(a) == 0 {
+		result = append(result, b...)
+	}
+	if len(b) == 0 {
+		result = append(result, a...)
+	}
+	for i, j := 0, 0; i < len(a) && j < len(b); {
+		if a[i] < b[j] {
+			result = append(result, a[i])
+			i++
+			if i == len(a) {
+				result = append(result, b[j:]...)
+			}
+		} else {
+			result = append(result, b[j])
+			j++
+			if j == len(b) {
+				result = append(result, a[i:]...)
+			}
+		}
+	}
+	return result
 }
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
