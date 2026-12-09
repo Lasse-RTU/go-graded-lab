@@ -1,5 +1,5 @@
 // Lasse Fenske 260ADM040
-// Resources used: Claude Code (Claude Opus 5.5, Anthropic; https://claude.ai/code/cshk_01EeicikHASeNuCVpgTHqsemCrFxmcVq9ZpPpJYCS6e2LT), GeeksforGeeks "Merge Sort" https://www.geeksforgeeks.org/dsa/merge-sort/
+// Resources used: Claude Code (Claude Opus 5.5, Anthropic; https://claude.ai/code/cshk_01EeicikHASeNuCVpgTHqsemCrFxmcVq9ZpPpJYCS6e2LT; the link requires a login, in case that doesn't work please check the file claude-code-session-export), GeeksforGeeks "Merge Sort" https://www.geeksforgeeks.org/dsa/merge-sort/
 
 package main
 

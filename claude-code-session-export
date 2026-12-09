@@ -1,0 +1,647 @@
+
+❯ <ide_opened_file>The user opened the file
+  /home/lafenske/Documents/RTU/Programming_Languages/go-graded-lab/gosort.go in
+  the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+❯ Please have a look at the code i wrote and check if it fulfills the
+  requirements and go "standards" for naming etc.
+  Graded lab: Concurrent Chunk Sorting in Go
+  Time    1 week; plan for about 4 hours of work
+  You write       7 small functions in one file, gosort.go
+  You submit      a link to your last commit in your GitHub repository (see 8.
+  Submit)
+  Graded by       automatic tests (go test) on your functions
+  AI tools        allowed, if you cite them (see 7. Resources and AI)
+  Starter files   gosort-lite-starter.zip (attached below)
+  You will sort a list of integers the way large systems do it: split the list
+  into chunks, sort every chunk at the same time in its own goroutine, then
+  merge the sorted chunks into one sorted list.
+
+  [5 2 9 1 7 3 8 6 4 10]
+          │ split into 4 chunks
+  [5 2 9]  [1 7 3]  [8 6]  [4 10]
+          │ sort each chunk in its own goroutine
+  [2 5 9]  [1 3 7]  [6 8]  [4 10]
+          │ merge
+  [1 2 3 4 5 6 7 8 9 10]
+  The program around it (reading input, printing every step) is already
+  written. You only write the functions that do the work, and each one is
+  short. Everything you need was covered in the Tour of Go; section 6 shows the
+  two things it does not cover.
+
+  1. Set up
+  On GitHub, create a new repository and open a Codespace (Code → Codespaces →
+  Create codespace on main). Go is already installed there.
+  Unpack gosort-lite-starter.zip into the top folder of the repository, so that
+  go.mod and gosort.go sit there directly.
+  Run go test .. Every test fails for now; that is expected.
+  Commit and push.
+  File    What it is
+  gosort.go       Your work. The only file that is graded.
+  given.go        SortChunk(chunk []int), which sorts one chunk. Do not edit.
+  main.go Runs your functions and prints every step. Do not edit.
+  public_test.go  Sample tests, named by grade: TestG4_... to TestG10_...
+  numbers.txt     Example input file.
+  During grading, only your gosort.go is taken. All the other files, including
+  the tests, are replaced with the originals.
+
+  2. File header and your details
+  The first lines of gosort.go must be:
+
+  // Name Surname StudentID
+  // Resources used: <every AI tool, website and book you used; details in
+  comments where you used them>
+  Also fill in the three constants in plain ASCII, with no spaces or
+  underscores:
+
+  const (
+          StudentName    = "Anna"
+          StudentSurname = "Berzina"
+          StudentID      = "221RDB123"
+  )
+  3. The functions
+  The tests call these functions directly, so do not change their names or
+  signatures. You may add your own helper functions to gosort.go.
+
+  Grade   Function        What it must do
+  4       ChunkCount(n int) int   How many chunks n numbers are split into:
+  ceil(sqrt(n)), but never fewer than 4.
+  Examples: 0 → 4, 10 → 4, 16 → 4, 17 → 5, 100 → 10, 101 → 11.
+  5       SplitChunks(nums []int, k int) [][]int  Split nums into exactly k
+  chunks (k ≥ 1). Keep the original order. Sizes differ by at most 1, and the
+  larger chunks come first. If there are fewer numbers than chunks, some chunks
+  are empty.
+  10 numbers, k = 4 → sizes 3, 3, 2, 2. 2 numbers, k = 4 → sizes 1, 1, 0, 0.
+  6       MergeTwo(a, b []int) []int      Merge two sorted slices into one new
+  sorted slice. Walk both slices with two indexes, always taking the smaller
+  front element. Do not change a or b.
+  [1 3 5] + [2 4] → [1 2 3 4 5]
+  7       MergeAll(chunks [][]int) []int  Merge any number of sorted chunks
+  (some may be empty, or there may be none) into one sorted slice. Hint: use
+  MergeTwo.
+  8       SortChunks(chunks [][]int, sortFn func([]int))  Call sortFn(chunk)
+  for every chunk, each in its own goroutine, so that all chunks are sorted at
+  the same time. Return only after all goroutines have finished.
+  9       ConcurrentSort(nums []int) []int        Put it all together:
+  ChunkCount → SplitChunks → SortChunks(chunks, SortChunk) → MergeAll. Return
+  the sorted result. nums itself must not change.
+  10      ParseNumbers(text string) ([]int, error)        Read one integer per
+  line from text. Remove spaces, tabs and \r around each line and skip blank
+  lines. Accept anything strconv.Atoi accepts (-7, +5). On the first invalid
+  line, return an error whose message contains line N, where N is that line's
+  number (first line = 1, blank lines counted). Example: line 3: invalid
+  integer "abc".
+  4. Rules
+  gosort.go must not import sort or slices. Chunks are sorted with the given
+  SortChunk; merging is your own code. Joining all the chunks and sorting them
+  again is not merging.
+  Only the standard library.
+  The tests run with the race detector (-race). Goroutines must not write to
+  the same variable without synchronization.
+  Go 1.22 or newer (the Codespace has it).
+  5. Grading
+  Each grade needs every test of that grade and of all grades below it to pass.
+
+  Grade   You need…
+  4       header comment and constants filled in; ChunkCount
+  5       SplitChunks
+  6       MergeTwo; no sort/slices import
+  7       MergeAll
+  8       SortChunks: really concurrent (one goroutine per chunk), waits for
+  all of them, no data races
+  9       ConcurrentSort, including large inputs and leaving nums unchanged
+  10      ParseNumbers; gosort.go formatted with gofmt
+  How concurrency is checked: the test for grade 8 passes a sortFn that waits
+  until it has been called for every chunk. If your chunks are sorted one after
+  another, the first call waits forever for the others and the test fails.
+  Real goroutines pass at once.
+
+  Grading uses more tests than public_test.go (edge cases, other data, hundreds
+  of thousands of numbers). Passing the samples is a good sign, but follow the
+  rules above, not just the samples.
+
+  Can lower your grade: up to −2 for resources or AI tools used without a
+  citation. You may be asked to explain any part of your code. If you cannot
+  explain it, the grade can be lowered.
+
+  Code that does not compile, or that changes a function's name or signature,
+  gets no grade.
+
+  6. Testing yourself, and two things the Tour does not cover
+  go test -race .                # all sample tests
+  go test -race -run TestG6 .    # only the grade-6 tests
+  go run . -r 20                 # sort 20 random numbers and print every step
+  go run . numbers.txt           # sort the numbers in a file
+  gofmt -w gosort.go             # format the file (needed for grade 10)
+  Waiting for goroutines with sync.WaitGroup. The Tour shows goroutines and
+  channels. A WaitGroup is the simplest way to wait for several goroutines to
+  finish:
+
+  var wg sync.WaitGroup
+  for _, name := range []string{"a", "b", "c"} {
+          wg.Add(1)              // one more goroutine to wait for (before
+  starting it!)
+          go func(s string) {
+                  defer wg.Done()    // this goroutine is finished
+                  fmt.Println(s)
+          }(name)
+  }
+  wg.Wait()                  // blocks until every Done() has happened
+  Channels work too: start one goroutine per chunk, have each send on a channel
+  when it is done, and receive that many times.
+
+  Text to numbers. strings.Split(text, "\n") gives the lines,
+  strings.TrimSpace(line) removes spaces, tabs and \r, strconv.Atoi(line)
+  returns the number and an error, and fmt.Errorf("line %d: ...", n) builds an
+  error message.
+
+  Watch out: a sub-slice like nums[0:3] shares memory with nums (Tour: Slices
+  are like references to arrays). If your chunks are sub-slices and you sort
+  them, you sort nums too, so make a copy first in ConcurrentSort.
+
+  7. Resources and AI
+  You may use books, documentation, websites and AI tools. Every one must be
+  cited:
+
+  On line 2 of gosort.go, list every resource and AI tool you used. For AI
+  tools, give a link to the conversation.
+  At each place in the code where you used one, write a comment saying what you
+  used and, for AI, the prompt:
+  // AI (ChatGPT): prompt "how do I wait for several goroutines in Go" Link:
+  ...
+  //   I used the WaitGroup idea; the loop below is my own.
+  The exam covers the same ideas (slices, goroutines, waiting for goroutines),
+  so make sure you understand every line you submit.
+
+  8. Submit
+  Commit and push regularly. Your commit history is part of the evidence that
+  the work is your own.
+
+  Push your last commit.
+  On github.com, open your repository, click the latest commit above the file
+  list, and copy the page address:
+  https://github.com/<your-username>/<repo>/commit/<long-hash>;
+  Submit that commit link. Make sure the repository is public, or that your
+  teacher has access to it.
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Your code works: go test -race . passes, gofmt -l reports nothing to reformat,
+  and go vet reports no problems. The main things still to fix are one required
+  item and some naming and style issues.
+
+  Must fix (affects your grade)
+  - Header line 2 still has the placeholder text (gosort.go:2 (gosort.go#L2)).
+    The spec requires your real list of resources here. Not citing them can cost
+    up to −2. If you use anything from this review, cite Claude Code too, with
+    a comment at the place you used it.
+
+  Go naming
+  - chunk_size (gosort.go:38 (gosort.go#L38)) and chunk_count (gosort.go:110
+    (gosort.go#L110)) should be chunkSize and chunkCount. Go names use mixedCaps
+    and never underscores, and linters flag this.
+
+  Style and how idiomatic it is
+  - SplitChunks: you declare length and then call len(nums) again on the next
+    line. Use one or the other. Optionally, nums[start:end:end] stops an append
+    on one chunk from overwriting the next chunk.
+  - MergeTwo: it's correct but more complicated than it needs to be. You don't
+    need the two checks for empty slices at the start or the tail appends inside
+    the loop. The usual form is:
+  for i < len(a) && j < len(b) { ...take smaller... }
+  result = append(result, a[i:]...)
+  result = append(result, b[j:]...)
+    Using <= instead of < also keeps the merge stable.
+  - Loops: for i := 0; i < len(x); i++ with x[i] is more naturally written for
+    _, c := range chunks (and the same for lines).
+  - ParseNumbers:
+    - Your error message is currently line 3 strconv.Atoi: parsing "abc":
+      invalid syntax. It passes the test, but fmt.Errorf("line %d: invalid
+      integer %q", i+1, line) matches the spec's example exactly.
+    - On an error, return nil instead of the numbers parsed so far, which is the
+      usual Go convention.
+    - With fmt.Errorf, you no longer need the errors import.
+
+  Correct as written
+  - ChunkCount gives the right results, including 0 and negative inputs.
+  - SortChunks uses one goroutine per chunk, calls Add before go, and has no
+    data races.
+  - ConcurrentSort copies nums before sorting, so the input is left unchanged.
+
+  Optional: MergeAll merges each chunk into one growing result, which costs
+  about O(n·k). Merging the chunks in pairs instead brings that down to O(n log
+  k). Your current version is fast enough for the tests, so only do this if you
+  want to.
+
+  The plan below lists these fixes. If you approve it I'll apply them, or you
+  can make the changes yourself so the commit history shows your own work.
+  ⎿  Error: The user doesn't want to proceed with this tool use. The tool use
+     was rejected (eg. if it was a file edit, the new_string was NOT written to
+     the file). The user provided the following reason for the rejection:
+     Thanks for your feedback. Please write additional teststhat cover edge
+     cases large amounts of numbers etc. Try to thinkwhat the hidden tests of
+     the assignments might include
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Updated plan
+  ⎿  /plan to preview
+
+● Approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/please-have-a-look-glittery-mountain-of-611b
+     c805-6300-4f47-95ef-abd8a7ed8c29.md · /plan to edit
+     Extra edge-case tests for gosort.go
+
+     Context
+
+     gosort.go passes the public sample tests (go test -race .). Grading uses
+     hidden tests
+     ("edge cases, other data, hundreds of thousands of numbers"). The user
+     wants an extra
+     test file that predicts those hidden tests, so weaknesses show up before
+     submission.
+     Only gosort.go is graded; an extra _test.go file is ignored/replaced at
+     grading, so it is safe to add.
+
+     New file: extra_test.go (package main)
+
+     Reuse helpers already in public_test.go: randomInts, equalInts,
+     runWithTimeout, checkSplit, checkConcurrentSort. Fixed seeds for
+     reproducibility.
+     Tests are named TestX4_...–TestX10_... so go test -run TestX6 mirrors the
+     grade filters.
+
+     X4 ChunkCount
+     - Every perfect-square boundary kk and kk+1 for k = 1..1000 (want max(4,k)
+       / max(4,k+1)).
+     - Large n: 1_000_000 -> 1000, 1_000_001 -> 1001, 250_000 -> 500.
+     - Negative n does not panic and returns 4.
+
+     X4 Header
+     - Line 2 starts with // Resources used: and contains no </> placeholder.
+
+     X5 SplitChunks
+     - Empty and nil nums with k=4 -> 4 empty chunks; k=1 (one chunk = whole
+       slice);
+       k == len; k > len (2 numbers, k=4 -> sizes 1,1,0,0; 1 number k=7).
+     - Exhaustive: n = 0..60, k = 1..20 via checkSplit.
+     - Large: n = 500_000 with k = ChunkCount(n).
+
+     X6 MergeTwo
+     - Result is a new slice: mutating result does not change a or b
+       (cases: b empty, a empty, both non-empty).
+     - Extremes math.MinInt/math.MaxInt, all-equal values, one-sided
+       interleaving,
+       single elements.
+     - Randomized: 500 pairs of random sorted slices (lengths 0..50) vs.
+       reference
+       (concatenate + slices.Sort in test only); inputs unchanged.
+     - Large: two sorted slices of 200_000 each.
+
+     X7 MergeAll
+     - nil chunks, [][]int{nil}, single chunk, all empty, empty at start/end.
+     - One chunk: mutating result does not change the chunk.
+     - Many chunks: 1000 random sorted chunks (some empty) vs. reference; chunks
+       unchanged.
+
+     X8 SortChunks
+     - Zero chunks and nil: returns without hanging (runWithTimeout).
+     - Chunks with empty/nil entries: sortFn still called once per chunk.
+     - Barrier test with 200 chunks (all calls must start before any finishes; 5
+       s ctx).
+     - Real SortChunk on 1000 random chunks under -race; every chunk sorted on
+       return.
+
+     X9 ConcurrentSort
+     - nil, empty, single, two elements, all equal, already sorted, reversed,
+       duplicates-heavy, MinInt/MaxInt mixed.
+     - Every n from 0..300 (catches split/merge off-by-ones around square
+       boundaries).
+     - Result does not alias input (mutate result -> nums unchanged).
+     - Large: 300_000 and 1_000_000 random numbers, full int range, under 10 s
+       timeout;
+       input unchanged.
+
+     X10 ParseNumbers
+     - Valid: leading zeros 007, -0, +0, MaxInt/MinInt strings, no trailing
+       newline,
+       only \r lines, mixed \r\n/\n, leading/trailing blank lines, tabs+spaces.
+     - Errors (check exact line with the public regex \bline\s+N\b):
+       overflow 9223372036854775808, +, -, 1e3, 0x10, 1_000, 1,5, --5,
+       5-, line 12 (ensures "line 12" not "line 1"), two bad lines -> first is
+       reported,
+       bad line after blank lines.
+     - Large: 200_000 lines parse correctly.
+     - Error returns nil slice (convention check; soft — t.Log only, since spec
+       doesn't require it).
+
+     X10 gofmt
+     - go/format.Source(gosort.go) equals the file bytes.
+
+     Out of scope
+
+     No changes to gosort.go in this step (review fixes from the previous
+     message are separate).
+
+     Verification
+
+     - go vet .
+     - go test -race . (all public + extra tests)
+     - go test -race -run TestX9 -v . to see large-input timings
+     - Report any failing extra test to the user with its message, without
+       fixing gosort.go unless asked.
+
+● Write(extra_test.go)
+  ⎿  Wrote 537 lines to extra_test.go
+       1 // Extra edge-case tests that try to predict the hidden grading
+         tests.
+       2 // Not graded; only gosort.go is taken during grading.
+       3 //
+       4 //   go test -race -run TestX .        run only these
+       5 //   go test -race -run TestX9 -v .    one grade, verbose (shows
+          timings)
+       6
+       7 package main
+       8
+     … +529 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● The extra tests found two real problems. Before reporting, I'll check whether
+  the slow large-input case is caused by the race detector or by the algorithm
+  itself:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● I added extra_test.go with about 35 extra tests that try to guess what the
+  hidden grading tests check. The public tests and almost all of the new ones
+  pass, but two real problems came up.
+
+  Failing tests
+
+  1. TestX4_ResourcesLine: line 2 of gosort.go (gosort.go#L2) still has the
+     <...> placeholder text. This is required for the grade-4 header. Since
+     you've now used Claude Code for the review and these tests, cite it there.
+  2. TestX9_ConcurrentSortLarge: large inputs are slow under -race, which is how
+     grading runs the tests.
+
+  | Numbers   | With -race             | Without -race |
+  |-----------|------------------------|---------------|
+  | 300,000   | 3.0 s                  | 0.22 s        |
+  | 1,000,000 | over 10 s (my timeout) | 1.1 s         |
+     Most of the time goes to MergeAll. It merges every chunk into one growing
+     result, so it copies roughly n·k elements; for 1 million numbers that's
+     about 1,000 chunks. The public grade-9 test also uses a 10-second timeout.
+     300,000 numbers ("hundreds of thousands") fits today, but there isn't much
+     room on a slower grading machine. The fix is to merge the chunks in pairs:
+     merge 0 with 1, 2 with 3, and so on, then repeat on the results until one
+     is left. That brings the work down to about n·log k. You can still use
+     MergeTwo for each pair.
+
+  Warnings that don't fail
+
+  - SplitChunks: appending to one chunk overwrites the start of the next chunk.
+    Using nums[start:end:end] fixes it. The spec doesn't require this.
+  - ParseNumbers: on an error it returns the numbers parsed so far instead of
+    nil. Returning nil is the usual Go convention, but the spec doesn't require
+    it either.
+
+  Passing: all the edge cases. That includes empty and nil inputs, k larger than
+  the number of values, every ChunkCount boundary at perfect squares up to
+  1000², MinInt/MaxInt, results that don't share memory with their inputs, zero
+  chunks, and 200 chunks all running at once. It also covers every input size
+  from 0 to 300, overflow, 0x10, 1e3, 1_000, and the "line 12 vs line 1"
+  error-message check. gofmt and the race detector report no problems.
+
+  Run the extra tests with go test -race -run TestX .. As agreed, I didn't
+  change gosort.go. Grading uses only gosort.go, so committing extra_test.go is
+  harmless.
+
+❯ <ide_opened_file>The user opened the file
+  /home/lafenske/Documents/RTU/Programming_Languages/go-graded-lab/gosort.go in
+  the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+❯ I have implemented most of your suggestion. Can you please add line with the
+  ai usage and this link "https://www.geeksforgeeks.org/dsa/merge-sort/" and
+  also add comments to the functions where necessary (you don't need to add
+  comments for the variable renaming ones).
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+● I added the resources line and citation comments to gosort.go. The file is
+  still gofmt-clean, and go test -race . passes everything, including the extra
+  tests.
+
+  Line 2 now reads:
+  // Resources used: Claude Code (Claude Opus 5.5, Anthropic; local session in
+  VS Code, no shareable link), GeeksforGeeks "Merge Sort"
+  https://www.geeksforgeeks.org/dsa/merge-sort/
+
+  Citation comments, each with your prompt quoted and what was taken from it, in
+  the format the assignment shows:
+  - MergeTwo: cites the review prompt. It says the function was simplified to
+    "loop while both slices have elements, then append the rest of a and of b."
+  - MergeAll: a short explanation of pairwise merging and why it's faster (about
+    n·log k instead of n·k). It cites the GeeksforGeeks link for the idea, and
+    the tests prompt, because those tests showed the first version was too slow.
+    It ends with "The loop below is my own."
+  - ParseNumbers: cites the review prompt for the fmt.Errorf message and for
+    returning nil on an error.
+
+  I didn't add comments to SplitChunks, SortChunks or ConcurrentSort because
+  only names changed there. Please read the comments over and make sure they
+  describe what you actually did, since you may be asked to explain them.
+
+  Two things you might still want to change:
+  - No link to the AI conversation: the assignment asks for one, but a local
+    Claude Code session doesn't have a shareable link. You could run /export to
+    save this conversation to a file, commit it to the repo, and point line 2 at
+    that file. Or ask your teacher what they'll accept.
+  - MergeAll has a line that never runs: the final return chunks[0]
+    (gosort.go:113 (gosort.go#L113)) can't be reached. After the loop there are
+    always 0 or 1 chunks left, and both cases already return earlier. You can
+    delete it, or drop the len == 1 check and keep the copy at the end instead.
+
+❯ <ide_opened_file>The user opened the file
+  /home/lafenske/Documents/RTU/Programming_Languages/go-graded-lab/gosort.go in
+  the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+❯ i have added the link to the session at te top. I alo think you can shorten
+  the comments you generated, no reason to explain everything in details, its
+  more important that you document how ai was used and focus on that
+
+  Read 1 file (ctrl+o to expand)
+
+● Bash(python3 - <<'EOF'
+      p='gosort.go'…)
+  ⎿  Updated gosort.go +7 -29
+      52  }
+      53  
+      54  // MergeTwo merges two sorted slices into one new sorted slice.
+                  (grade 6)
+      55 -//                                                             
+      56 -// AI (Claude Code): prompt "Please have a look at the code i w
+         -rote and check if it                                           
+      57 -// fulfills the requirements and go "standards" for naming etc.
+         -"                                                              
+      58 -//                                                             
+      59 -//      It suggested replacing the empty-slice checks and the t
+         -ail appends inside the                                         
+      60 -//      loop with the standard form: loop while both slices hav
+         -e elements, then                                               
+      61 -//      append whatever is left of a and of b. I rewrote the fu
+         -nction that way.                                               
+      55 +// AI (Claude Code): prompt "check if it fulfills the requireme
+         +nts and go standards"                                          
+      56 +// Used its suggestion to append the leftovers of a and b after
+         + the loop.                                                     
+      57  func MergeTwo(a, b []int) []int {
+      58          result := make([]int, 0, len(a)+len(b))
+      59          i, j := 0, 0
+     ...
+      72  }
+      73  
+      74  // MergeAll merges any number of sorted chunks into one sorted 
+          slice.  (grade 7)
+      80 -//                                                             
+      81 -// The chunks are merged in pairs (0+1, 2+3, ...) round after r
+         -ound until only                                                
+      82 -// one slice is left, like the merge step of merge sort. This n
+         -eeds about                                                     
+      83 -// n*log(k) work instead of n*k when every chunk is merged into
+         - one growing result.                                           
+      84 -//                                                             
+      85 -// Website (GeeksforGeeks, "Merge Sort", https://www.geeksforge
+         -eks.org/dsa/merge-sort/):                                      
+      86 -//                                                             
+      87 -//      used for the idea of merging sorted halves pairwise.   
+      88 -//                                                             
+      89 -// AI (Claude Code): prompt "Please write additional tests that
+         - cover edge cases                                              
+      90 -// large amounts of numbers etc. Try to think what the hidden t
+         -ests of the                                                    
+      91 -// assignments might include"                                  
+      92 -//                                                             
+      93 -//      The extra tests showed my first version (merging each c
+         -hunk into one growing                                          
+      94 -//      result) was too slow for 1,000,000 numbers with -race, 
+         -and Claude suggested                                           
+      95 -//      merging in pairs. The loop below is my own.            
+      75 +// AI (Claude Code): prompt "write additional tests that cover 
+         +edge cases, large amounts of numbers"                          
+      76 +// Its tests showed my first version was too slow; used its sug
+         +gestion to merge in pairs.                                     
+      77 +// GeeksforGeeks "Merge Sort": idea of merging pairwise. The lo
+         +op is my own.                                                  
+      78  func MergeAll(chunks [][]int) []int {
+      79          for len(chunks) > 1 {
+      80                  merged := make([][]int, 0)
+     … +14 lines (ctrl+o to expand)
+  ⎿  (timeout 5m)
+
+● I shortened the three citation blocks to two or three lines each. They now say
+  only which prompt you used and what you took from the AI. The file is still
+  gofmt-clean and go test -race . passes.
+
+  // MergeTwo ...
+  // AI (Claude Code): prompt "check if it fulfills the requirements and go
+  standards"
+  // Used its suggestion to append the leftovers of a and b after the loop.
+
+  // MergeAll ...
+  // AI (Claude Code): prompt "write additional tests that cover edge cases,
+  large amounts of numbers"
+  // Its tests showed my first version was too slow; used its suggestion to
+  merge in pairs.
+  // GeeksforGeeks "Merge Sort": idea of merging pairwise. The loop is my own.
+
+  // ParseNumbers ...
+  // AI (Claude Code): prompt "check if it fulfills the requirements and go
+  standards"
+  // Used its suggestion: fmt.Errorf for the message, return nil on error.
+
+  The quoted prompts are shortened versions of what you actually typed. The full
+  prompts are in the session you linked on line 2. If you'd rather quote them
+  word for word, swap them in.
+
+❯ is there anything else that I should change before handing it in? I want the
+  10 points
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Everything passes. Next I'll check that your commits are pushed, that the repo
+  is public, and that you haven't changed any of the files the graders replace:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● You don't need to change anything in the code for 10 points.
+
+  Checks that pass
+  - All public tests and all the extra tests pass under go test -race .. gofmt
+    and go vet report nothing.
+  - Large inputs are now fast under -race: 300,000 numbers take 0.4 s, down from
+    3 s before the pairwise merge, and 1,000,000 take 1.5 s.
+  - Header: lines 1–2 and the three constants are filled in, and there are
+    citation comments where you used AI and the website.
+  - No forbidden imports: gosort.go doesn't import sort or slices.
+  - Starter files unchanged: given.go, main.go, public_test.go and go.mod are
+    the same as in your starter commit.
+  - Pushed: all your commits are on GitHub, and the history shows the work step
+    by step, which counts as evidence it's your own.
+
+  Before you hand it in
+  1. Your repository is private. The teacher can't open your commit link unless
+     you make the repo public or add them as a collaborator. Either option is
+     fine under the rules.
+  2. Check the AI session link on line 2. A claude.ai/code link may only open
+     for your own account. Try it in a private browser window while logged out.
+     If it doesn't open, share the session or export the conversation and commit
+     it, so the teacher can see what you used.
+  3. Submit the link to your latest commit: 5d19737 "Improved merging
+     algorithm…".
+
+  Optional tidy-ups
+  - In MergeAll, the last line return chunks[0] (gosort.go:96 (gosort.go#L96))
+    can never run, because after the loop there are always 0 or 1 chunks left.
+    You could delete it. It's a likely question if you're asked to explain your
+    code.
+  - Make sure you can explain every line, especially three things that are
+    likely to come up:
+    - why wg.Add(1) comes before go
+    - why ConcurrentSort copies nums before sorting: the chunks are sub-slices
+      that share memory with it
+    - why merging in pairs is faster than merging each chunk into one growing
+      result
+
+❯ <ide_opened_file>The user opened the file
+  /home/lafenske/Documents/RTU/Programming_Languages/go-graded-lab/gosort.go in
+  the IDE. This may or may not be related to the current
+  task.</ide_opened_file>
+
+❯ i have done a small change to mergeall, its still fine like this right? and
+  the repo should be public now. right now for viewing the claude code session
+  you get prompted to login but i have set the link to public
+
+  Ran 1 shell command (ctrl+o to expand)
+
+● Yes, your new MergeAll is correct. You removed the line that could never run,
+  and the last line still copies the result. That copy matters when there is
+  only one chunk: without it, MergeAll would hand back the caller's own slice.
+  gofmt, go vet and go test -race . all pass with this version.
+
+  1. This change isn't committed yet. git status shows gosort.go as modified.
+     Commit and push it, then submit the link to that new commit, not 5d19737.
+  2. The repo is public now, which I confirmed with gh.
+  3. I couldn't confirm the session link works. Fetching it from here returned
+     403 (Forbidden), but claude.ai often blocks automated requests, so that
+     doesn't prove a logged-out person can't see it. To check, open the link in
+     a private browser window. If it still asks you to log in, the teacher may
+     not be able to view it. In that case, run /export in Claude Code to save
+     this conversation, commit the file, and point line 2 at it as well as, or
+     instead of, the link.
