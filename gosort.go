@@ -4,7 +4,7 @@
 package main
 
 import (
-	"errors"
+	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -35,7 +35,7 @@ func ChunkCount(n int) int {
 // Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
 func SplitChunks(nums []int, k int) [][]int {
 	length := len(nums)
-	chunkSize := len(nums) / k
+	chunkSize := length / k
 	remainder := length % k
 	result := make([][]int, k)
 	start := 0
@@ -54,27 +54,18 @@ func SplitChunks(nums []int, k int) [][]int {
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
 func MergeTwo(a, b []int) []int {
 	result := make([]int, 0, len(a)+len(b))
-	if len(a) == 0 {
-		result = append(result, b...)
-	}
-	if len(b) == 0 {
-		result = append(result, a...)
-	}
-	for i, j := 0, 0; i < len(a) && j < len(b); {
+	i, j := 0, 0
+	for i < len(a) && j < len(b) {
 		if a[i] < b[j] {
 			result = append(result, a[i])
 			i++
-			if i == len(a) {
-				result = append(result, b[j:]...)
-			}
 		} else {
 			result = append(result, b[j])
 			j++
-			if j == len(b) {
-				result = append(result, a[i:]...)
-			}
 		}
 	}
+	result = append(result, a[i:]...)
+	result = append(result, b[j:]...)
 	return result
 }
 
@@ -126,7 +117,7 @@ func ParseNumbers(text string) ([]int, error) {
 		}
 		number, err := strconv.Atoi(line)
 		if err != nil {
-			return result, errors.New("line " + strconv.Itoa(i+1) + " " + err.Error())
+			return nil, fmt.Errorf("line %d: invalid integer %q", i+1, line)
 		}
 		result = append(result, number)
 	}
