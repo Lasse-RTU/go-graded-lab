@@ -91,10 +91,7 @@ func MergeAll(chunks [][]int) []int {
 	if len(chunks) == 0 {
 		return []int{}
 	}
-	if len(chunks) == 1 {
-		return append([]int{}, chunks[0]...)
-	}
-	return chunks[0]
+	return append([]int{}, chunks[0]...)
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
