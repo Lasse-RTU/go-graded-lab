@@ -35,12 +35,12 @@ func ChunkCount(n int) int {
 // Chunk sizes differ by at most 1, and the larger chunks come first.  (grade 5)
 func SplitChunks(nums []int, k int) [][]int {
 	length := len(nums)
-	chunk_size := len(nums) / k
+	chunkSize := len(nums) / k
 	remainder := length % k
 	result := make([][]int, k)
 	start := 0
 	for i := 0; i < k; i++ {
-		end := start + chunk_size
+		end := start + chunkSize
 		if remainder != 0 {
 			end++
 			remainder--
@@ -107,8 +107,8 @@ func SortChunks(chunks [][]int, sortFn func([]int)) {
 func ConcurrentSort(nums []int) []int {
 	result := make([]int, 0, len(nums))
 	result = append(result, nums...)
-	chunk_count := ChunkCount(len(result))
-	chunks := SplitChunks(result, chunk_count)
+	chunkCount := ChunkCount(len(result))
+	chunks := SplitChunks(result, chunkCount)
 	SortChunks(chunks, SortChunk)
 	return MergeAll(chunks)
 }
